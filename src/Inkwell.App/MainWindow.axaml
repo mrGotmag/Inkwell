@@ -1,0 +1,33 @@
+<Window x:Class="Inkwell.App.MainWindow"
+		xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:Inkwell.App"
+		x:DataType="vm:MainViewModel"
+		Title="Inkwell"
+		Width="1100"
+		Height="720">
+	<DockPanel>
+		<Menu DockPanel.Dock="Top">
+			<MenuItem Header="Файл">
+				<MenuItem Header="Открыть DOCX" Click="OpenClick" />
+				<MenuItem Header="Сохранить DOCX" Click="SaveClick" />
+				<MenuItem Header="Экспорт PDF" Click="ExportPdfClick" />
+			</MenuItem>
+			<MenuItem Header="Правка">
+				<MenuItem Header="Отменить" Command="{Binding UndoCommand}" />
+				<MenuItem Header="Повторить" Command="{Binding RedoCommand}" />
+			</MenuItem>
+		</Menu>
+
+		<Border DockPanel.Dock="Bottom" Padding="8">
+			<TextBlock Text="{Binding Status}" />
+		</Border>
+
+		<TextBox AcceptsReturn="True"
+				 AcceptsTab="True"
+				 FontFamily="Inter"
+				 FontSize="14"
+				 Text="{Binding DocumentText, UpdateSourceTrigger=PropertyChanged}"
+				 TextWrapping="Wrap" />
+	</DockPanel>
+</Window>

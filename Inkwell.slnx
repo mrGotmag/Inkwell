@@ -1,3 +1,10 @@
 <Solution>
-  <Project Path="Inkwell.csproj" />
+  <Project Path="src/Inkwell.Core/Inkwell.Core.csproj" />
+  <Project Path="src/Inkwell.Services/Inkwell.Services.csproj" />
+  <Project Path="src/Inkwell.IO/Inkwell.IO.csproj" />
+  <Project Path="src/Inkwell.AI/Inkwell.AI.csproj" />
+  <Project Path="src/Inkwell.Config/Inkwell.Config.csproj" />
+  <Project Path="src/Inkwell.App/Inkwell.App.csproj" />
+  <Project Path="tests/Inkwell.Core.Tests/Inkwell.Core.Tests.csproj" />
 </Solution>
+
