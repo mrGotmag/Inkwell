@@ -47,10 +47,15 @@ public partial class App : Application
         });
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
-        Services = services.BuildServiceProvider();
+        Services = services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateOnBuild = true,
+            ValidateScopes = true
+        });
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            desktop.Exit += (_, _) => (Services as IDisposable)?.Dispose();
             var mainWindow = Services.GetRequiredService<MainWindow>();
             mainWindow.DataContext = Services.GetRequiredService<MainViewModel>();
             desktop.MainWindow = mainWindow;

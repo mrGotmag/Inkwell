@@ -10,6 +10,7 @@ public partial class MainViewModel : ObservableObject
     private readonly IDocumentService _documentService;
     private readonly IPdfDocumentExporter _pdfExporter;
     private readonly CommandStack _commandStack;
+    private bool _isLoadingDocument;
 
     [ObservableProperty]
     private string _documentText = string.Empty;
@@ -30,11 +31,28 @@ public partial class MainViewModel : ObservableObject
     public async Task OpenDocumentAsync(string filePath)
     {
         await _documentService.OpenAsync(filePath);
-        DocumentText = string.Join(
-            Environment.NewLine,
-            _documentService.Document.Blocks.Select(paragraph =>
-                string.Concat(paragraph.Runs.Select(run => run.Text))));
+        _commandStack.Clear();
+        _isLoadingDocument = true;
+        try
+        {
+            DocumentText = _documentService.Text;
+        }
+        finally
+        {
+            _isLoadingDocument = false;
+        }
+
         Status = $"Открыт: {filePath}";
+    }
+
+    partial void OnDocumentTextChanged(string value)
+    {
+        if (_isLoadingDocument || string.Equals(value, _documentService.Text, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _commandStack.Execute(new ReplaceDocumentTextCommand(_documentService, _documentService.Text, value));
     }
 
     public async Task SaveDocumentAsync(string filePath)
@@ -53,6 +71,7 @@ public partial class MainViewModel : ObservableObject
     private void Undo()
     {
         _commandStack.Undo();
+        DocumentText = _documentService.Text;
         Status = "Отмена выполнена";
     }
 
@@ -60,6 +79,7 @@ public partial class MainViewModel : ObservableObject
     private void Redo()
     {
         _commandStack.Redo();
+        DocumentText = _documentService.Text;
         Status = "Повтор выполнен";
     }
 }

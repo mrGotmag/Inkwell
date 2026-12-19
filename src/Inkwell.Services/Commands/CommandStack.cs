@@ -14,6 +14,7 @@ public sealed class CommandStack
 
         if (_undo.TryPeek(out var previous) && previous.CanMergeWith(command))
         {
+            previous.MergeWith(command);
             _redo.Clear();
             return;
         }

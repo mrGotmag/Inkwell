@@ -1,4 +1,5 @@
-﻿using Avalonia.Controls;
+﻿using System.Diagnostics;
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 
@@ -28,7 +29,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        await ViewModel.OpenDocumentAsync(GetLocalPath(files[0]));
+        await RunFileOperationAsync("открыть документ", () =>
+            ViewModel.OpenDocumentAsync(GetLocalPath(files[0])));
     }
 
     private async void SaveClick(object? sender, RoutedEventArgs e)
@@ -42,7 +44,8 @@ public partial class MainWindow : Window
 
         if (file is not null)
         {
-            await ViewModel.SaveDocumentAsync(GetLocalPath(file));
+            await RunFileOperationAsync("сохранить документ", () =>
+                ViewModel.SaveDocumentAsync(GetLocalPath(file)));
         }
     }
 
@@ -57,7 +60,25 @@ public partial class MainWindow : Window
 
         if (file is not null)
         {
-            await ViewModel.ExportPdfAsync(GetLocalPath(file));
+            await RunFileOperationAsync("экспортировать PDF", () =>
+                ViewModel.ExportPdfAsync(GetLocalPath(file)));
+        }
+    }
+
+    private async Task RunFileOperationAsync(string operation, Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception exception) when (exception is IOException
+            or UnauthorizedAccessException
+            or InvalidDataException
+            or InvalidOperationException
+            or ArgumentException)
+        {
+            Trace.TraceError("Failed to {0}: {1}", operation, exception);
+            ViewModel.Status = $"Не удалось {operation}: {exception.Message}";
         }
     }
 

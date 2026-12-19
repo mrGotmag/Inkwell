@@ -7,20 +7,28 @@ namespace Inkwell.IO.Docx;
 
 public sealed class DocxDocumentReader : IDocumentReader
 {
-    public Task<DocumentModel> ReadAsync(string filePath, CancellationToken cancellationToken = default)
+    public async Task<DocumentModel> ReadAsync(string filePath, CancellationToken cancellationToken = default)
     {
-        var document = new DocumentModel { Title = Path.GetFileName(filePath) };
+        var packageBytes = await File.ReadAllBytesAsync(filePath, cancellationToken);
+        var document = new DocumentModel
+        {
+            Title = Path.GetFileName(filePath),
+            OriginalDocxPackage = packageBytes
+        };
 
-        using var package = WordprocessingDocument.Open(filePath, false);
+        using var stream = new MemoryStream(packageBytes, writable: false);
+        using var package = WordprocessingDocument.Open(stream, false);
         var body = package.MainDocumentPart?.Document.Body;
         if (body is null)
         {
-            return Task.FromResult(document);
+            return document;
         }
 
+        var sourceIndex = 0;
         foreach (var paragraphXml in body.Elements<DocumentFormat.OpenXml.Wordprocessing.Paragraph>())
         {
-            var paragraph = new Inkwell.Core.Documents.Paragraph();
+            cancellationToken.ThrowIfCancellationRequested();
+            var paragraph = new Inkwell.Core.Documents.Paragraph { SourceIndex = sourceIndex++ };
             foreach (var text in paragraphXml.Descendants<Text>())
             {
                 paragraph.Runs.Add(new TextRun { Text = text.Text });
@@ -29,6 +37,6 @@ public sealed class DocxDocumentReader : IDocumentReader
             document.Blocks.Add(paragraph);
         }
 
-        return Task.FromResult(document);
+        return document;
     }
 }

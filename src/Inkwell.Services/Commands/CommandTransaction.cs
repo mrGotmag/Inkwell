@@ -27,5 +27,10 @@ public sealed class CommandTransaction : IEditorCommand
         }
     }
 
-    public bool CanMergeWith(IEditorCommand previousCommand) => false;
+    public bool CanMergeWith(IEditorCommand nextCommand) => false;
+
+    public void MergeWith(IEditorCommand nextCommand)
+    {
+        throw new InvalidOperationException("Command transactions cannot be merged.");
+    }
 }

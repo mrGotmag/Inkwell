@@ -5,5 +5,6 @@ public interface IEditorCommand
     string Description { get; }
     void Execute();
     void Undo();
-    bool CanMergeWith(IEditorCommand previousCommand);
+    bool CanMergeWith(IEditorCommand nextCommand);
+    void MergeWith(IEditorCommand nextCommand);
 }
